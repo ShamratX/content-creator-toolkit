@@ -1,11 +1,13 @@
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../services/auth_service.dart';
 import '../services/background_removal_service.dart';
 import '../services/connectivity_service.dart';
+import '../services/download_service.dart';
 import '../services/firestore_service.dart';
 import '../services/functions_service.dart';
 import '../services/remote_config_service.dart';
@@ -24,13 +26,24 @@ final backgroundRemovalServiceProvider = Provider<BackgroundRemovalService>((ref
   return service;
 });
 
-/// Picks a photo from the gallery (null if cancelled). Overridable in tests.
-final pickImageProvider = Provider<Future<File?> Function()>((ref) {
-  return () async {
-    final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90);
+/// Picks a photo from the gallery or camera (null if cancelled). Overridable in tests.
+final pickImageProvider = Provider<Future<File?> Function(ImageSource source)>((ref) {
+  return (source) async {
+    final file = await ImagePicker().pickImage(source: source, imageQuality: 90);
     return file == null ? null : File(file.path);
   };
 });
+
+/// Picks an audio file for "Upload my own" music (§5). Overridable in tests.
+final pickAudioProvider = Provider<Future<File?> Function()>((ref) {
+  return () async {
+    final result = await FilePicker.pickFiles(type: FileType.audio);
+    final path = result?.files.single.path;
+    return path == null ? null : File(path);
+  };
+});
+
+final downloadServiceProvider = Provider<DownloadService>((ref) => DownloadService());
 
 final remoteConfigServiceProvider = Provider<RemoteConfigService>((ref) => RemoteConfigService());
 

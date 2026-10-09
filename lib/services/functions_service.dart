@@ -66,14 +66,22 @@ class FunctionsService {
     required int duration,
     required String style,
     required String musicChoice,
+    String? customMusicPath,
   }) async {
     final result = await _call('startVideoJob', {
       'prompt': prompt,
       'duration': duration,
       'style': style,
       'musicChoice': musicChoice,
+      'customMusicPath': ?customMusicPath,
     });
     return result['jobId'] as String;
+  }
+
+  /// §5 Trim: server-side cut of a finished video; returns the new file's URL.
+  Future<String> trimVideo({required String jobId, required double startSeconds, required double endSeconds}) async {
+    final result = await _call('trimVideo', {'jobId': jobId, 'startSeconds': startSeconds, 'endSeconds': endSeconds});
+    return result['outputUrl'] as String;
   }
 
   Future<Map<String, dynamic>> getVideoJobStatus(String jobId) {

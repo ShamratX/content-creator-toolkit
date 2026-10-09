@@ -70,4 +70,30 @@ function burnWatermark(videoBuffer) {
   });
 }
 
-module.exports = { muxMusic, burnWatermark };
+/** Cuts [startSeconds, endSeconds] out of a video, re-encoding for frame-accurate cuts (§5 Trim). */
+function trimClip(videoBuffer, startSeconds, endSeconds) {
+  return new Promise((resolve, reject) => {
+    const tmp = os.tmpdir();
+    const inPath = path.join(tmp, `trin_${Date.now()}.mp4`);
+    const outPath = path.join(tmp, `trout_${Date.now()}.mp4`);
+    fs.writeFileSync(inPath, videoBuffer);
+
+    ffmpeg()
+      .input(inPath)
+      .setStartTime(startSeconds)
+      .setDuration(endSeconds - startSeconds)
+      .outputOptions(["-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart"])
+      .save(outPath)
+      .on("end", () => {
+        const result = fs.readFileSync(outPath);
+        [inPath, outPath].forEach((p) => fs.unlink(p, () => {}));
+        resolve(result);
+      })
+      .on("error", (err) => {
+        [inPath, outPath].forEach((p) => fs.unlink(p, () => {}));
+        reject(err);
+      });
+  });
+}
+
+module.exports = { muxMusic, burnWatermark, trimClip };

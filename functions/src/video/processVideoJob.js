@@ -42,7 +42,7 @@ const processVideoJob = onDocumentCreated(
         throw new Error("Video generation timed out upstream.");
       }
 
-      const trackPath = trackPathFor(musicChoice);
+      const trackPath = job.customMusicPath || trackPathFor(musicChoice);
       if (trackPath) {
         await jobRef.update({ status: "muxing_audio" });
         const [musicBuffer] = await storage.bucket().file(trackPath).download();
@@ -67,7 +67,8 @@ const processVideoJob = onDocumentCreated(
         fileSizeBytes: videoBuffer.length,
       });
 
-      await jobRef.update({ status: "done", outputUrl: url });
+      // outputPath lets trimVideo re-read the file without parsing the signed URL.
+      await jobRef.update({ status: "done", outputUrl: url, outputPath: fileName });
     } catch (err) {
       console.error("processVideoJob failed:", err);
       await releaseUsage(uid, "video", usageDate);

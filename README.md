@@ -23,9 +23,11 @@ as each milestone lands.
 - [x] Remaining screens (Profile/Settings/Library/Help)
 - [x] Ads integration (AdMob banner + interstitial every 3rd generation; off while `premium_enabled=false` and for Premium users)
 - [x] App Check wired in the app (Cloud Functions enforce it)
+- [x] Remaining tool features: image from gallery or camera, Download on image/video/audio results, "Upload my own" video music, server-side video Trim
 - [x] Test layers 1–4 passing locally (analyze, format, unit, widget, function tests)
 - [ ] Firebase wiring (`flutterfire configure`) — needs your Firebase project
-- [ ] Layer 4 under the emulator suite + Layer 5 integration test — written, run in CI; needs JDK 21+ and an Android emulator locally
+- [x] Layer 4 under the emulator suite (passing in CI)
+- [ ] Layer 5 integration test — runs in CI on an Android emulator; needs JDK 21+ and an Android emulator locally
 - [ ] Layer 6 device smoke test — needs an Android emulator image
 - [ ] Play Store deployment prep (§13) — needs your Play/AdMob accounts, keystore, listing assets
 

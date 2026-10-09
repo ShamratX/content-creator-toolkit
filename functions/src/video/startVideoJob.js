@@ -6,9 +6,10 @@ const { db, FieldValue } = require("../lib/admin");
 
 const VALID_DURATIONS = [10, 15, 30];
 const VALID_STYLES = ["Cinematic", "Casual", "Animated", "Professional"];
+const VALID_MUSIC = ["Upbeat", "Calm", "Dramatic", "None", "Upload my own"];
 
 const startVideoJob = secureCallable(async (request) => {
-  const { prompt, duration, style, musicChoice } = request.data || {};
+  const { prompt, duration, style, musicChoice = "None", customMusicPath } = request.data || {};
 
   if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 500) {
     throw new HttpsError("invalid-argument", "Prompt is required (max 500 characters).");
@@ -18,6 +19,23 @@ const startVideoJob = secureCallable(async (request) => {
   }
   if (!VALID_STYLES.includes(style)) {
     throw new HttpsError("invalid-argument", "Invalid style.");
+  }
+
+  if (!VALID_MUSIC.includes(musicChoice)) {
+    throw new HttpsError("invalid-argument", "Invalid music choice.");
+  }
+  // "Upload my own" must point at the caller's own audio_uploads/ file
+  // (written by the client under storage.rules), never another user's path.
+  const ownMusicPrefix = `users/${request.auth.uid}/audio_uploads/`;
+  if (musicChoice === "Upload my own") {
+    if (
+      typeof customMusicPath !== "string" ||
+      !customMusicPath.startsWith(ownMusicPrefix) ||
+      customMusicPath.includes("..") ||
+      customMusicPath.length <= ownMusicPrefix.length
+    ) {
+      throw new HttpsError("invalid-argument", "Upload a music file first.");
+    }
   }
 
   const rejection = checkPrompt(prompt);
@@ -46,7 +64,8 @@ const startVideoJob = secureCallable(async (request) => {
       prompt,
       duration: cappedDuration,
       style,
-      musicChoice: musicChoice || "None",
+      musicChoice,
+      customMusicPath: musicChoice === "Upload my own" ? customMusicPath : null,
       premium,
       usageDate: date,
       status: "queued",

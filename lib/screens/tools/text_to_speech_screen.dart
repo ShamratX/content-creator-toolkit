@@ -15,6 +15,7 @@ import '../../providers/remote_config_provider.dart';
 import '../../providers/service_providers.dart';
 import '../../providers/usage_provider.dart';
 import '../../services/functions_exception.dart';
+import '../../widgets/download_button.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/limit_reached_banner.dart';
 import '../../widgets/offline_banner.dart';
@@ -216,14 +217,15 @@ class _AudioPlayerCard extends StatelessWidget {
                 );
               },
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
               children: [
                 TextButton.icon(
                   onPressed: () => Share.shareUri(Uri.parse(url)),
                   icon: const Icon(Icons.share, size: 18),
                   label: const Text('Share'),
                 ),
+                DownloadButton(url: url, fileName: 'speech_${DateTime.now().millisecondsSinceEpoch}.mp3'),
               ],
             ),
           ],

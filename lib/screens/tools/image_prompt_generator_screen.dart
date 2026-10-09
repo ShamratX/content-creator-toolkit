@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../config/app_theme.dart';
@@ -15,6 +16,7 @@ import '../../providers/service_providers.dart';
 import '../../providers/usage_provider.dart';
 import '../../services/background_removal_service.dart';
 import '../../services/functions_exception.dart';
+import '../../widgets/download_button.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/limit_reached_banner.dart';
 import '../../widgets/offline_banner.dart';
@@ -48,8 +50,30 @@ class _ImagePromptGeneratorScreenState extends ConsumerState<ImagePromptGenerato
     super.dispose();
   }
 
+  /// §6: gallery or camera.
   Future<void> _pickImage() async {
-    final file = await ref.read(pickImageProvider)();
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take a photo'),
+              onTap: () => Navigator.pop(context, ImageSource.camera),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+    final file = await ref.read(pickImageProvider)(source);
     if (file == null || !mounted) return;
     setState(() {
       _pickedImage = file;
@@ -251,14 +275,15 @@ class _ResultView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        Wrap(
+          alignment: WrapAlignment.spaceEvenly,
           children: [
             TextButton.icon(
               onPressed: () => Share.shareUri(Uri.parse(url)),
               icon: const Icon(Icons.share, size: 18),
               label: const Text('Share'),
             ),
+            DownloadButton(url: url, fileName: 'image_${DateTime.now().millisecondsSinceEpoch}.png'),
             TextButton.icon(
               onPressed: onRegenerate,
               icon: const Icon(Icons.refresh, size: 18),

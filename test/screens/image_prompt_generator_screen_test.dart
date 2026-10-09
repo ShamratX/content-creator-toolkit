@@ -5,6 +5,7 @@ import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:content_creator_toolkit/models/usage_model.dart';
@@ -33,10 +34,12 @@ void main() {
 
   late MockFunctionsService functions;
   late MockStorageService storage;
+  late List<ImageSource> pickedFrom;
 
   setUp(() {
     functions = MockFunctionsService();
     storage = MockStorageService();
+    pickedFrom = [];
     // Upload completes immediately with a Storage path.
     when(
       () => storage.uploadImage(
@@ -75,7 +78,10 @@ void main() {
           remoteConfigReadyProvider.overrideWithValue(RemoteConfigService(remoteConfig: remoteConfig)),
           functionsServiceProvider.overrideWithValue(functions),
           storageServiceProvider.overrideWithValue(storage),
-          pickImageProvider.overrideWithValue(() async => File('test_photo.jpg')),
+          pickImageProvider.overrideWithValue((source) async {
+            pickedFrom.add(source);
+            return File('test_photo.jpg');
+          }),
           adsEnabledProvider.overrideWithValue(false),
         ],
         child: const MaterialApp(home: ImagePromptGeneratorScreen()),
@@ -99,9 +105,15 @@ void main() {
     ).thenAnswer((_) => answer());
   }
 
-  Future<void> pickAndGenerate(WidgetTester tester) async {
+  Future<void> pickPhoto(WidgetTester tester, {String option = 'Choose from gallery'}) async {
     await tester.tap(find.text('Tap to choose a photo'));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(option));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pickAndGenerate(WidgetTester tester) async {
+    await pickPhoto(tester);
     await tester.enterText(find.byType(TextField), 'sunset beach');
     await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Generate'));
     await tester.tap(find.widgetWithText(ElevatedButton, 'Generate'));
@@ -114,8 +126,15 @@ void main() {
     expect(find.text('Image Generator'), findsOneWidget);
     expect(tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Generate')).onPressed, isNull);
 
-    await tester.tap(find.text('Tap to choose a photo'));
-    await tester.pump();
+    await pickPhoto(tester);
+    expect(tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Generate')).onPressed, isNotNull);
+  });
+
+  testWidgets('offers the camera as a photo source (§6)', (tester) async {
+    await pumpScreen(tester);
+    await pickPhoto(tester, option: 'Take a photo');
+
+    expect(pickedFrom, [ImageSource.camera]);
     expect(tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Generate')).onPressed, isNotNull);
   });
 
