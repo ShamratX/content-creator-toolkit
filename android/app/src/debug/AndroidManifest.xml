@@ -4,4 +4,10 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Plain HTTP to the Firebase emulators only; see res/xml/network_security_config.xml. -->
+    <application android:networkSecurityConfig="@xml/network_security_config">
+        <!-- Debug/CI builds have no Crashlytics Gradle plugin (flutterfire configure
+             adds it for real builds); don't crash on startup over the missing build id. -->
+        <meta-data android:name="com.crashlytics.RequireBuildId" android:value="false"/>
+    </application>
 </manifest>

@@ -20,6 +20,12 @@ let cachedAt = 0;
  * read, so a Remote Config outage never accidentally turns paid APIs on.
  */
 async function getRemoteConfig() {
+  // The emulator suite has no Remote Config; skip the doomed network call
+  // (no credentials) so local runs and CI get the Phase 1 defaults at once.
+  if (process.env.FUNCTIONS_EMULATOR === "true") {
+    return DEFAULTS;
+  }
+
   const now = Date.now();
   if (cache && now - cachedAt < CACHE_TTL_MS) {
     return cache;

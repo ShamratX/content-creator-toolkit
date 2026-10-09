@@ -22,7 +22,7 @@ class DownloadService {
   }
 
   static Future<String?> _saveWithDialog(String fileName, Uint8List bytes) {
-    return FilePicker.saveFile(dialogTitle: 'Save to device', fileName: fileName, bytes: bytes);
+    return FilePicker.platform.saveFile(dialogTitle: 'Save to device', fileName: fileName, bytes: bytes);
   }
 
   static Future<Uint8List> _httpGet(Uri url) async {

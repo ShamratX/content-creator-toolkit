@@ -18,6 +18,12 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
       - run: flutter test
+      - uses: actions/setup-java@v4 # Android Gradle Plugin 9 needs JDK 17+
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build debug APK (catches Android/plugin compile breaks)
+        run: flutter build apk --debug
 
   flutter-integration:
     name: Flutter integration test (first-run flow, §15 Layer 5)

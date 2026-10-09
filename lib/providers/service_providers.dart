@@ -37,7 +37,7 @@ final pickImageProvider = Provider<Future<File?> Function(ImageSource source)>((
 /// Picks an audio file for "Upload my own" music (§5). Overridable in tests.
 final pickAudioProvider = Provider<Future<File?> Function()>((ref) {
   return () async {
-    final result = await FilePicker.pickFiles(type: FileType.audio);
+    final result = await FilePicker.platform.pickFiles(type: FileType.audio);
     final path = result?.files.single.path;
     return path == null ? null : File(path);
   };
