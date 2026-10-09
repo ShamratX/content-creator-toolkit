@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// Deny-by-default. Max 20MB per file, MIME type restricted per path.
+// Cloud Functions (Admin SDK) bypass these rules when writing generated
+// output; these rules only govern what the Flutter client may do directly.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function withinSizeLimit() {
+      return request.resource.size < 20 * 1024 * 1024;
+    }
+
+    // Original images the user uploads for Tool 3 (Image+Prompt-to-Image).
+    match /users/{uid}/uploads/{fileName} {
+      allow read: if isOwner(uid);
+      allow write: if isOwner(uid)
+        && withinSizeLimit()
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isOwner(uid);
+    }
+
+    // Generated output (captions have no file; video/image/audio do).
+    // Written by Cloud Functions via the Admin SDK — the client only reads.
+    match /users/{uid}/generated/{fileName} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+      allow delete: if isOwner(uid);
+    }
+
+    // Optional user-supplied background music upload for Tool 2.
+    match /users/{uid}/audio_uploads/{fileName} {
+      allow read: if isOwner(uid);
+      allow write: if isOwner(uid)
+        && withinSizeLimit()
+        && request.resource.contentType.matches('audio/.*');
+      allow delete: if isOwner(uid);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

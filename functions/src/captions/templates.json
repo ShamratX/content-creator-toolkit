@@ -1,0 +1,68 @@
+{
+  "styles": {
+    "Funny": [
+      "Me trying {topic} like a pro. (I am not a pro.) 😅",
+      "Plot twist: {topic} is harder than it looks.",
+      "POV: you said yes to {topic} and now there's no going back.",
+      "Breaking news: {topic} has entered the chat.",
+      "I'd explain {topic} but honestly I'm still figuring it out too.",
+      "{topic}? Say less. Say nothing actually, just watch.",
+      "This is my {topic} era and I'm not sorry about it.",
+      "Rating my {topic} attempt: 10/10 for effort, 6/10 for execution."
+    ],
+    "Professional": [
+      "A closer look at {topic} — and what it means for the work ahead.",
+      "Sharing some thoughts on {topic} this week.",
+      "{topic}: the details that actually move the needle.",
+      "Lessons learned from diving into {topic}.",
+      "Here's how we're approaching {topic} right now.",
+      "A quick breakdown of {topic} for anyone following along.",
+      "Progress update: {topic}.",
+      "Why {topic} matters more than people think."
+    ],
+    "Viral": [
+      "Nobody is talking about {topic} enough and that needs to change RIGHT NOW.",
+      "Wait until you see what happens with {topic}. 👀",
+      "This {topic} hack is about to be everywhere.",
+      "You NEED to see this {topic} moment.",
+      "The internet is not ready for this {topic} reveal.",
+      "Save this before {topic} blows up.",
+      "I can't believe {topic} actually worked this well.",
+      "This {topic} trend is taking over for a reason."
+    ],
+    "Casual": [
+      "just vibing with {topic} today",
+      "{topic} kind of day, ngl",
+      "spent the afternoon on {topic}, no regrets",
+      "little {topic} moment for ya",
+      "here's a bit of {topic} from today",
+      "{topic} unlocked. onto the next thing",
+      "wasn't planning on {topic} but here we are",
+      "{topic} — just because"
+    ],
+    "Emotional": [
+      "There's something about {topic} that just hits different.",
+      "{topic} reminded me why I started this in the first place.",
+      "Grateful for moments like this {topic} brought.",
+      "Still processing how much {topic} meant today.",
+      "{topic} — the kind of thing you remember for a while.",
+      "Didn't expect {topic} to move me the way it did.",
+      "Holding onto this {topic} feeling a little longer.",
+      "{topic} hit close to home today."
+    ]
+  },
+  "hashtagPools": {
+    "Instagram": ["#contentcreator", "#instagood", "#reels", "#trending", "#explore", "#dailypost", "#creatorlife", "#aesthetic"],
+    "TikTok": ["#fyp", "#foryou", "#viral", "#tiktok", "#trending", "#creator", "#forYourPage"],
+    "LinkedIn": ["#leadership", "#growth", "#careers", "#innovation", "#business"],
+    "Facebook": ["#community", "#share", "#update"],
+    "X": ["#trending", "#thread"]
+  },
+  "platformRules": {
+    "Instagram": { "hashtagCount": 5, "maxChars": 2200 },
+    "TikTok": { "hashtagCount": 4, "maxChars": 2200 },
+    "LinkedIn": { "hashtagCount": 3, "maxChars": 3000 },
+    "Facebook": { "hashtagCount": 2, "maxChars": 63206 },
+    "X": { "hashtagCount": 2, "maxChars": 280 }
+  }
+}

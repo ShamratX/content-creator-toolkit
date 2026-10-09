@@ -1,0 +1,14 @@
+#!/bin/sh
+# Blocks a commit if the staged diff contains a pattern that looks like a
+# live API key. Cheap insurance against a secret slipping into a commit.
+# See SECRETS.md for where real secrets actually belong.
+
+pattern='sk-[a-zA-Z0-9]{20,}|AIza[0-9A-Za-z_-]{35}'
+
+if git diff --cached | grep -E "$pattern" > /dev/null; then
+  echo "pre-commit: staged diff matches a likely API key pattern ($pattern)."
+  echo "Remove the secret before committing. See SECRETS.md for where it belongs."
+  exit 1
+fi
+
+exit 0

@@ -1,0 +1,88 @@
+import 'package:cloud_functions/cloud_functions.dart';
+
+import 'functions_exception.dart';
+
+/// Thin wrapper over every Cloud Function the app calls. Each tool screen
+/// depends on this (mockable in tests), never on `FirebaseFunctions`
+/// directly — the client never calls a paid API itself (§2, §16).
+class FunctionsService {
+  FunctionsService({FirebaseFunctions? functions}) : _functions = functions ?? FirebaseFunctions.instance;
+
+  final FirebaseFunctions _functions;
+
+  Future<Map<String, dynamic>> _call(String name, Map<String, dynamic> data) async {
+    try {
+      final callable = _functions.httpsCallable(name);
+      final result = await callable.call(data);
+      return Map<String, dynamic>.from(result.data as Map);
+    } on FirebaseFunctionsException catch (error) {
+      throw FunctionsException.fromFirebase(error);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> generateCaptions({
+    required String topic,
+    required String style,
+    required String platform,
+  }) async {
+    final result = await _call('generateCaptions', {'topic': topic, 'style': style, 'platform': platform});
+    return (result['captions'] as List).cast<Map<String, dynamic>>();
+  }
+
+  Future<String> generateSpeech({
+    required String text,
+    required String languageCode,
+    required String voiceId,
+    required double speed,
+    required String pitch,
+  }) async {
+    final result = await _call('generateSpeech', {
+      'text': text,
+      'languageCode': languageCode,
+      'voiceId': voiceId,
+      'speed': speed,
+      'pitch': pitch,
+    });
+    return result['outputUrl'] as String;
+  }
+
+  Future<String> generateImageFromPrompt({
+    required String uploadedImagePath,
+    required String prompt,
+    required String strength,
+    required bool alreadyProcessedLocally,
+  }) async {
+    final result = await _call('generateImageFromPrompt', {
+      'uploadedImagePath': uploadedImagePath,
+      'prompt': prompt,
+      'strength': strength,
+      'alreadyProcessedLocally': alreadyProcessedLocally,
+    });
+    return result['outputUrl'] as String;
+  }
+
+  Future<String> startVideoJob({
+    required String prompt,
+    required int duration,
+    required String style,
+    required String musicChoice,
+  }) async {
+    final result = await _call('startVideoJob', {
+      'prompt': prompt,
+      'duration': duration,
+      'style': style,
+      'musicChoice': musicChoice,
+    });
+    return result['jobId'] as String;
+  }
+
+  Future<Map<String, dynamic>> getVideoJobStatus(String jobId) {
+    return _call('getVideoJobStatus', {'jobId': jobId});
+  }
+
+  Future<Map<String, dynamic>> verifyAndActivateSubscription(String purchaseToken) {
+    return _call('verifyAndActivateSubscription', {'purchaseToken': purchaseToken});
+  }
+
+  Future<void> deleteAccount() => _call('deleteAccount', {});
+}
