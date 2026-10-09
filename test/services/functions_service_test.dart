@@ -46,6 +46,26 @@ void main() {
     expect(captured['platform'], 'Instagram');
   });
 
+  test('handles nested Map<Object?, Object?> results as the platform channel delivers them', () async {
+    final result = MockHttpsCallableResult<dynamic>();
+    when(() => functions.httpsCallable('generateCaptions')).thenReturn(callable);
+    when(() => callable.call<dynamic>(any())).thenAnswer((_) async => result);
+    when(() => result.data).thenReturn(<Object?, Object?>{
+      'captions': <Object?>[
+        <Object?, Object?>{
+          'text': 'hello',
+          'hashtags': <Object?>['#a', '#b'],
+        },
+      ],
+    });
+
+    final captions = await service.generateCaptions(topic: 'coffee', style: 'Funny', platform: 'Instagram');
+
+    final first = captions.first; // a shallow cast would throw a TypeError here
+    expect(first['text'], 'hello');
+    expect((first['hashtags'] as List).cast<String>(), ['#a', '#b']);
+  });
+
   test('wraps a FirebaseFunctionsException into a friendly FunctionsException', () async {
     when(() => functions.httpsCallable('generateCaptions')).thenReturn(callable);
     when(() => callable.call<dynamic>(any()))

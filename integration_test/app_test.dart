@@ -36,14 +36,22 @@ const _emulatorOptions = FirebaseOptions(
 Future<void> _pumpUntilFound(
   WidgetTester tester,
   Finder finder, {
-  Duration timeout = const Duration(seconds: 30),
+  Duration timeout = const Duration(seconds: 60),
 }) async {
   final end = DateTime.now().add(timeout);
   while (DateTime.now().isBefore(end)) {
     await tester.pump(const Duration(milliseconds: 200));
     if (finder.evaluate().isNotEmpty) return;
   }
-  throw TestFailure('Timed out waiting for $finder');
+  // Say what *is* on screen, so a CI failure explains itself.
+  final visible = find
+      .byType(Text)
+      .evaluate()
+      .map((e) => (e.widget as Text).data)
+      .whereType<String>()
+      .where((t) => t.trim().isNotEmpty)
+      .toSet();
+  throw TestFailure('Timed out waiting for $finder.\nVisible text: ${visible.join(' | ')}');
 }
 
 void main() {

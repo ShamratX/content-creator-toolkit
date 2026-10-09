@@ -14,7 +14,7 @@ class FunctionsService {
     try {
       final callable = _functions.httpsCallable(name);
       final result = await callable.call(data);
-      return Map<String, dynamic>.from(result.data as Map);
+      return _jsonMap(result.data);
     } on FirebaseFunctionsException catch (error) {
       throw FunctionsException.fromFirebase(error);
     }
@@ -93,4 +93,16 @@ class FunctionsService {
   }
 
   Future<void> deleteAccount() => _call('deleteAccount', {});
+}
+
+/// On a device, callable results arrive through the platform channel as
+/// `Map<Object?, Object?>` / `List<Object?>` all the way down, so a
+/// shallow cast like `as Map<String, dynamic>` on a nested value throws.
+/// Convert the whole tree to plain JSON-shaped Dart types once, here.
+Map<String, dynamic> _jsonMap(Object? data) => _json(data) as Map<String, dynamic>;
+
+Object? _json(Object? value) {
+  if (value is Map) return value.map((key, v) => MapEntry(key.toString(), _json(v)));
+  if (value is List) return value.map(_json).toList();
+  return value;
 }

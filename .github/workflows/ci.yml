@@ -43,6 +43,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
       - run: cp .env.example .env # .env is gitignored but bundled as an asset
       - run: flutter pub get
       - run: npm ci
