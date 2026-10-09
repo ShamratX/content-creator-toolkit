@@ -22,6 +22,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Free runner disk space for the Android build
+        run: bash .github/scripts/free-disk-space.sh
       - name: Build debug APK (catches Android/plugin compile breaks)
         run: flutter build apk --debug
 
@@ -46,12 +48,8 @@ jobs:
       - run: npm ci
         working-directory: functions
       - run: npm install -g firebase-tools
-      - name: Free runner disk space for the emulator
-        # The AVD needs several GB for its data partition; the stock runner image
-        # ships large toolchains this job never uses.
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules/@aws-cdk /usr/share/swift
-          df -h /
+      - name: Free runner disk space (APK build + emulator)
+        run: bash .github/scripts/free-disk-space.sh
       - name: Enable KVM for the Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
