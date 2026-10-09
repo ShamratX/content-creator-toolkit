@@ -6,6 +6,7 @@ Nothing in this list is ever committed to git — see `.gitignore`.
 | Secret | Where it lives | Set with | Rotate |
 |---|---|---|---|
 | `google-services.json` (Firebase Android config) | `android/app/google-services.json`, gitignored | Downloaded from Firebase Console → Project settings → your Android app | Regenerate from console if the project is ever recreated; old file stops working once replaced |
+| `lib/firebase_options.dart` (FlutterFire config, incl. the Firebase API key) | Local only, gitignored; `lib/firebase_options.example.dart` is the committed placeholder CI copies | `flutterfire configure` | Re-run `flutterfire configure`; restrict the key in Google Cloud Console → Credentials if it ever leaks |
 | `GoogleService-Info.plist` (Firebase iOS config) | `ios/Runner/GoogleService-Info.plist`, gitignored | Downloaded from Firebase Console → Project settings → your iOS app | Same as above |
 | `OPENAI_API_KEY` | Firebase Functions Secret Manager | `firebase functions:secrets:set OPENAI_API_KEY` | Revoke old key on platform.openai.com, set new value with the same command, redeploy functions |
 | `STABILITY_API_KEY` (or `REPLICATE_API_TOKEN`) | Firebase Functions Secret Manager | `firebase functions:secrets:set STABILITY_API_KEY` | Revoke old key on the provider's dashboard, set new value, redeploy |

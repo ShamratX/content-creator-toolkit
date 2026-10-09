@@ -54,6 +54,16 @@ Future<void> _pumpUntilFound(
   throw TestFailure('Timed out waiting for $finder.\nVisible text: ${visible.join(' | ')}');
 }
 
+/// Scrolls [finder] into view before tapping. The CI emulator's screen is
+/// small, and a tap on a widget that's built but below the fold silently
+/// misses — that's what kept Generate from ever firing.
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.tap(finder);
+  await tester.pump();
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -82,12 +92,13 @@ void main() {
 
     // Splash routes a signed-out user to Login.
     await _pumpUntilFound(tester, find.text('Continue as Guest'));
-    await tester.tap(find.text('Continue as Guest'));
+    await _tapVisible(tester, find.text('Continue as Guest'));
 
     // Home shell opens on the Captions tab.
     await _pumpUntilFound(tester, find.text('Caption Generator'));
     await tester.enterText(find.byType(TextField).first, 'morning coffee');
-    await tester.pump();
+    FocusManager.instance.primaryFocus?.unfocus(); // close the keyboard
+    await tester.pump(const Duration(milliseconds: 500));
 
     // Free limit is 5/day: each Generate goes through the generateCaptions
     // function (local templates, zero API cost) and bumps the server counter.
@@ -96,7 +107,7 @@ void main() {
     );
     for (var i = 0; i < 5; i++) {
       await _pumpUntilFound(tester, enabledGenerate);
-      await tester.tap(enabledGenerate);
+      await _tapVisible(tester, enabledGenerate);
       await _pumpUntilFound(tester, find.widgetWithText(OutlinedButton, 'Regenerate'));
     }
 
@@ -104,7 +115,7 @@ void main() {
     await _pumpUntilFound(tester, find.textContaining('Daily limit reached'));
     expect(find.widgetWithText(ElevatedButton, 'Generate'), findsNothing);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Upgrade'));
+    await _tapVisible(tester, find.widgetWithText(TextButton, 'Upgrade'));
     await _pumpUntilFound(tester, find.text('Unlock everything'));
     // Guests must create an account before purchasing (§11).
     expect(find.text('Create an account to upgrade'), findsOneWidget);

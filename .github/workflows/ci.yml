@@ -14,6 +14,7 @@ jobs:
         with:
           channel: stable
       - run: cp .env.example .env # .env is gitignored but bundled as an asset
+      - run: cp lib/firebase_options.example.dart lib/firebase_options.dart # real one is local-only
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
@@ -45,6 +46,7 @@ jobs:
           java-version: "21"
           cache: gradle
       - run: cp .env.example .env # .env is gitignored but bundled as an asset
+      - run: cp lib/firebase_options.example.dart lib/firebase_options.dart # real one is local-only
       - run: flutter pub get
       - run: npm ci
         working-directory: functions
@@ -62,6 +64,7 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
+          profile: pixel_6 # realistic phone screen instead of the tiny default AVD
           cores: 4
           ram-size: 4096M
           disk-size: 4096M

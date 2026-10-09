@@ -6,6 +6,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// START: FlutterFire Configuration
+// google-services.json is local-only (gitignored, see SECRETS.md), so apply
+// the Firebase Gradle plugins only when it's present. CI builds without it.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+// END: FlutterFire Configuration
+
 // §13: release signing reads android/key.properties (gitignored, never committed):
 //   storePassword=…  keyPassword=…  keyAlias=upload  storeFile=/abs/path/upload-keystore.jks
 // Without it, release builds fall back to the debug key (fine for local testing,

@@ -1,9 +1,10 @@
-// PLACEHOLDER — regenerate this file for real before running against a
-// live Firebase project: from the repo root, run
+// PLACEHOLDER copy of lib/firebase_options.dart, which is local-only
+// (gitignored, like google-services.json; see SECRETS.md). Generate the real
+// file from the repo root with:
 //   firebase login
 //   flutterfire configure
-// which overwrites this file with your actual project's values and
-// registers the Android/iOS apps (§10, §12, README "Setup").
+// CI and fresh clones without a Firebase project copy this file instead:
+//   cp lib/firebase_options.example.dart lib/firebase_options.dart
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 

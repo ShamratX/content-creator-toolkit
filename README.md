@@ -25,7 +25,7 @@ as each milestone lands.
 - [x] App Check wired in the app (Cloud Functions enforce it)
 - [x] Remaining tool features: image from gallery or camera, Download on image/video/audio results, "Upload my own" video music, server-side video Trim
 - [x] Test layers 1–4 passing locally (analyze, format, unit, widget, function tests)
-- [ ] Firebase wiring (`flutterfire configure`) — needs your Firebase project
+- [x] Firebase wiring (`flutterfire configure`, project `creator-toolkit-22149`, Android)
 - [x] Layer 4 under the emulator suite (passing in CI)
 - [ ] Layer 5 integration test — runs in CI on an Android emulator; needs JDK 21+ and an Android emulator locally
 - [ ] Layer 6 device smoke test — needs an Android emulator image
@@ -37,10 +37,12 @@ as each milestone lands.
 2. `cp .env.example .env` (local-only dev toggles; the file is bundled as an asset,
    so the build fails without it). `FORCE_APIS_DISABLED` only applies to debug builds.
 3. Run `firebase login`, then from this repo root: `flutterfire configure`.
-   This also rewrites `.firebaserc` to your real project id — it currently
-   holds a placeholder (`content-creator-toolkit-dev`) used only so the
-   local emulator suite has a project id to run against before a real
-   Firebase project exists.
+   It writes `lib/firebase_options.dart` and `android/app/google-services.json`;
+   both are local-only (gitignored, see SECRETS.md). Without a Firebase project,
+   `cp lib/firebase_options.example.dart lib/firebase_options.dart` instead (CI
+   does this). The Firebase Gradle plugins only apply when `google-services.json`
+   exists. `.firebaserc` points at `creator-toolkit-22149`; the emulator suite
+   runs under the placeholder id `content-creator-toolkit-dev` via `--project`.
 4. App Check: in Firebase Console → App Check, register the Android app with
    Play Integrity (and iOS with App Attest). Debug builds use the debug provider —
    add the debug token printed in logcat under "Manage debug tokens". Cloud
