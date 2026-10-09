@@ -48,7 +48,8 @@ jobs:
       - run: flutter pub get
       - run: npm ci
         working-directory: functions
-      - run: npm install -g firebase-tools
+      - name: Install Firebase CLI (pinned; retried for registry blips)
+        run: for i in 1 2 3; do npm install -g firebase-tools@15.33.0 && break || { [ $i = 3 ] && exit 1; echo "retrying in 20s"; sleep 20; }; done
       - name: Free runner disk space (APK build + emulator)
         run: bash .github/scripts/free-disk-space.sh
       - name: Enable KVM for the Android emulator
@@ -84,8 +85,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - name: Install Firebase CLI
-        run: npm install -g firebase-tools
+      - name: Install Firebase CLI (pinned; retried for registry blips)
+        run: for i in 1 2 3; do npm install -g firebase-tools@15.33.0 && break || { [ $i = 3 ] && exit 1; echo "retrying in 20s"; sleep 20; }; done
       - name: Run Cloud Function tests against the emulator suite
         run: firebase emulators:exec --project=content-creator-toolkit-dev "npm --prefix functions test"
         working-directory: .
